@@ -1,0 +1,43 @@
+name: Minuki Repo Shield
+
+on:
+  issue_comment:
+    types: [created, edited]
+  issues:
+    types: [opened, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+  discussion:
+    types: [created, edited]
+  discussion_comment:
+    types: [created, edited]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  discussions: write
+
+jobs:
+  shield:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Fast skip for obvious repo-owner/member comments before even spinning up steps
+    # (minuki also enforces maintainer bypass internally as defense-in-depth).
+    if: >-
+      (github.event_name == 'issue_comment' && !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)) ||
+      (github.event_name == 'pull_request_review_comment' && !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)) ||
+      (github.event_name == 'discussion' && !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.discussion.author_association)) ||
+      (github.event_name == 'discussion_comment' && !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)) ||
+      (github.event_name == 'issues' && !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
+    steps:
+      - name: Inspect and neutralize ClickFix / malware replies
+        uses: tirion-tools/minuki@v0.2.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          # Configure an org secret `MINUKI_BLOCK_TOKEN` (PAT with org user-blocking
+          # permission) so Critical malware bots are immediately blocked org-wide.
+          # Without it, minuki still deletes the comment and logs a warning.
+          block-token: ${{ secrets.MINUKI_BLOCK_TOKEN }}
+          critical-action: delete
+          block-user: "true"
