@@ -32,7 +32,7 @@ jobs:
       (github.event_name == 'issues' && !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
     steps:
       - name: Inspect and neutralize ClickFix / malware replies
-        uses: tirion-tools/minuki@v0.3.1
+        uses: tirion-tools/minuki@v0.4.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           # Configure an org secret `MINUKI_BLOCK_TOKEN` (PAT with org user-blocking
